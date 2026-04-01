@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Smart Cat Feeder{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+{% if not cats %}
+<div class="empty-state">
+    <p>No cats registered yet.</p>
+    <a href="{{ url_for('cats.register_form') }}" class="btn btn-primary">Register Your First Cat</a>
+</div>
+{% else %}
+
+<div class="card-grid">
+    {% for cat in cats %}
+    <div class="card">
+        <div class="card-header">
+            <h2>{{ cat.name }}</h2>
+            <span class="badge">{{ cat.portion_grams }}g / meal</span>
+        </div>
+        <div class="card-body">
+            <div class="stat-row">
+                <span class="stat-label">Today</span>
+                <span class="stat-value">{{ cat.daily_total | round(1) }}g / {{ cat.max_daily_grams }}g</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill {% if cat.daily_pct > 80 %}progress-warn{% endif %}"
+                     style="width: {{ cat.daily_pct }}%"></div>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Photos</span>
+                <span class="stat-value">{{ cat.image_count }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Last fed</span>
+                <span class="stat-value">{{ cat.last_fed[:16] if cat.last_fed else 'Never' }}</span>
+            </div>
+        </div>
+        <div class="card-actions">
+            <a href="{{ url_for('cats.detail', name=cat.name) }}" class="btn btn-sm">Settings</a>
+            <a href="{{ url_for('photos.index', name=cat.name) }}" class="btn btn-sm">Photos</a>
+            <button class="btn btn-sm btn-primary" onclick="dispense('{{ cat.name }}')">Feed Now</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if recent %}
+<h2>Recent Feedings</h2>
+<table class="table">
+    <thead>
+        <tr><th>Time</th><th>Cat</th><th>Portion</th></tr>
+    </thead>
+    <tbody>
+        {% for r in recent %}
+        <tr>
+            <td>{{ r.timestamp[:16] }}</td>
+            <td>{{ r.cat_name }}</td>
+            <td>{{ r.portion_grams }}g</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% endif %}
+
+<div id="toast" class="toast hidden"></div>
+{% endblock %}

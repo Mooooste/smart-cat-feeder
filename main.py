@@ -59,6 +59,25 @@ def register(config_path: str, name: str, portion: int):
           f"{ImageCollector.RECOMMENDED_IMAGES}+ recommended.")
 
 
+def enroll(config_path: str, name: str):
+    """Enroll a cat by computing embeddings from their uploaded photos.
+
+    This is run after training and after uploading photos. No retraining needed
+    when adding new cats — just upload photos and enroll.
+    """
+    config = ConfigManager(config_path)
+    classifier = CatClassifier(config)
+
+    img_dir = Path("data/cat_profiles") / name.lower()
+    if not img_dir.exists():
+        print(f"No images found for '{name}'. Upload photos first.")
+        return
+
+    count = classifier.enroll(name, str(img_dir))
+    if count > 0:
+        print(f"'{name}' is ready! The feeder will now recognize this cat.")
+
+
 def upload_images(name: str, image_paths: list[str] = None, folder: str = None):
     """Upload cat photos from files or a folder."""
     collector = ImageCollector(name)
@@ -101,6 +120,7 @@ def show_status():
             print(f"  {collector.status()}")
 
     print(f"\nTo train the model: python main.py train")
+    print(f"To enroll a cat:    python main.py enroll --name <cat_name>")
 
 
 def train(epochs: int, batch_size: int, lr: float):
@@ -122,6 +142,8 @@ def _prompt_train_if_ready():
     if ready_cats >= 2:
         print("\nYou have enough images for training! Run:")
         print("  python main.py train")
+        print("Then enroll each cat:")
+        print("  python main.py enroll --name <cat_name>")
 
 
 def main():
@@ -148,6 +170,10 @@ def main():
     cap.add_argument("--name", required=True, help="Cat name")
     cap.add_argument("--num", type=int, default=20, help="Number of photos to take")
 
+    # Enroll
+    enr = subparsers.add_parser("enroll", help="Enroll a cat (compute embeddings from photos)")
+    enr.add_argument("--name", required=True, help="Cat name")
+
     # Status
     subparsers.add_parser("status", help="Show image collection status for all cats")
 
@@ -163,6 +189,8 @@ def main():
         run(args.config)
     elif args.command == "register":
         register(args.config, args.name, args.portion)
+    elif args.command == "enroll":
+        enroll(args.config, args.name)
     elif args.command == "upload":
         upload_images(args.name, args.images, args.folder)
     elif args.command == "capture":

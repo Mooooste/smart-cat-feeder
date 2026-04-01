@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Photos - {{ cat.name }} - Smart Cat Feeder{% endblock %}
+
+{% block content %}
+<h1>{{ cat.name }} - Photos</h1>
+<p class="text-muted">{{ image_status }}</p>
+
+<div class="section">
+    <h2>Upload Photos</h2>
+    <form method="POST" action="{{ url_for('photos.upload', name=cat.name) }}"
+          enctype="multipart/form-data" class="form">
+        <div class="drop-zone" id="dropZone">
+            <p>Drag & drop photos here, or click to browse</p>
+            <input type="file" name="photos" id="photoInput" multiple
+                   accept=".jpg,.jpeg,.png,.bmp,.webp">
+        </div>
+        <div id="preview" class="photo-preview"></div>
+        <button type="submit" class="btn btn-primary">Upload</button>
+    </form>
+</div>
+
+<div class="section">
+    <h2>Enroll Cat</h2>
+    <p class="text-muted">After uploading photos, enroll to compute recognition embeddings.</p>
+    <form method="POST" action="{{ url_for('photos.enroll', name=cat.name) }}">
+        <button type="submit" class="btn btn-primary"
+                {% if image_count < 10 %}disabled title="Need at least 10 photos"{% endif %}>
+            Enroll {{ cat.name }}
+        </button>
+    </form>
+</div>
+
+{% if images %}
+<div class="section">
+    <h2>Current Photos ({{ image_count }})</h2>
+    <div class="photo-grid">
+        {% for img in images %}
+        <div class="photo-thumb">
+            <img src="{{ url_for('photos.serve_image', name=cat.name, filename=img) }}" alt="{{ img }}">
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

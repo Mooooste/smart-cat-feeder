@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register Cat - Smart Cat Feeder{% endblock %}
+
+{% block content %}
+<h1>Register a New Cat</h1>
+
+<form method="POST" action="{{ url_for('cats.register') }}" class="form">
+    <div class="form-group">
+        <label for="name">Cat Name</label>
+        <input type="text" id="name" name="name" required placeholder="e.g. Mimi" autofocus>
+    </div>
+    <div class="form-group">
+        <label for="portion">Portion per meal (grams)</label>
+        <input type="number" id="portion" name="portion" value="25" min="5" max="100">
+    </div>
+    <div class="form-group">
+        <label for="max_daily">Max daily intake (grams)</label>
+        <input type="number" id="max_daily" name="max_daily" value="120" min="20" max="500">
+    </div>
+    <button type="submit" class="btn btn-primary">Register Cat</button>
+</form>
+{% endblock %}

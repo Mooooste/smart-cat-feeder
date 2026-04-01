@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Feeding History - Smart Cat Feeder{% endblock %}
+
+{% block content %}
+<h1>Feeding History</h1>
+
+<div class="filter-bar">
+    <a href="{{ url_for('feeding.history') }}"
+       class="btn btn-sm {% if not active_filter %}btn-primary{% endif %}">All</a>
+    {% for name in cat_names %}
+    <a href="{{ url_for('feeding.history', cat=name) }}"
+       class="btn btn-sm {% if active_filter == name %}btn-primary{% endif %}">{{ name }}</a>
+    {% endfor %}
+</div>
+
+{% if records %}
+<table class="table">
+    <thead>
+        <tr><th>Time</th><th>Cat</th><th>Portion</th></tr>
+    </thead>
+    <tbody>
+        {% for r in records %}
+        <tr>
+            <td>{{ r.timestamp[:16] }}</td>
+            <td>{{ r.cat_name }}</td>
+            <td>{{ r.portion_grams }}g</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <p>No feeding records yet.</p>
+</div>
+{% endif %}
+{% endblock %}

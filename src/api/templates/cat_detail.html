@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ cat.name }} - Smart Cat Feeder{% endblock %}
+
+{% block content %}
+<h1>{{ cat.name }}</h1>
+
+<div class="section">
+    <h2>Settings</h2>
+    <form method="POST" action="{{ url_for('cats.update_settings', name=cat.name) }}" class="form form-inline">
+        <div class="form-group">
+            <label for="portion">Portion (g)</label>
+            <input type="number" id="portion" name="portion" value="{{ cat.portion_grams }}" min="5" max="100">
+        </div>
+        <div class="form-group">
+            <label for="max_daily">Daily max (g)</label>
+            <input type="number" id="max_daily" name="max_daily" value="{{ cat.max_daily_grams }}" min="20" max="500">
+        </div>
+        <button type="submit" class="btn btn-sm">Save</button>
+    </form>
+</div>
+
+<div class="section">
+    <h2>Photos</h2>
+    <p class="text-muted">{{ image_status }}</p>
+    <div class="btn-group">
+        <a href="{{ url_for('photos.index', name=cat.name) }}" class="btn btn-sm btn-primary">Manage Photos</a>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Today's Intake</h2>
+    <div class="stat-row">
+        <span class="stat-label">Total</span>
+        <span class="stat-value">{{ daily_total | round(1) }}g / {{ cat.max_daily_grams }}g</span>
+    </div>
+    <div class="progress-bar">
+        {% set pct = (daily_total / cat.max_daily_grams * 100) if cat.max_daily_grams > 0 else 0 %}
+        <div class="progress-fill {% if pct > 80 %}progress-warn{% endif %}"
+             style="width: {{ [pct, 100] | min }}%"></div>
+    </div>
+    <button class="btn btn-primary" onclick="dispense('{{ cat.name }}')">Feed Now</button>
+</div>
+
+{% if history %}
+<div class="section">
+    <h2>Recent Feedings</h2>
+    <table class="table">
+        <thead>
+            <tr><th>Time</th><th>Portion</th></tr>
+        </thead>
+        <tbody>
+            {% for r in history %}
+            <tr>
+                <td>{{ r.timestamp[:16] }}</td>
+                <td>{{ r.portion_grams }}g</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div id="toast" class="toast hidden"></div>
+{% endblock %}
