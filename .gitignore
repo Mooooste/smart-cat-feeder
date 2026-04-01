@@ -3,6 +3,10 @@ __pycache__/
 *.pt
 *.pth
 data/feeding_log.csv
+data/cat_weight_log.csv
+data/consumption_log.csv
+data/hopper_log.csv
+data/temp_pets/
 data/cat_profiles/*/
 models/
 .env

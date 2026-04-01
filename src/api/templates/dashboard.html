@@ -4,6 +4,21 @@
 {% block content %}
 <h1>Dashboard</h1>
 
+{% if hopper %}
+<div class="card hopper-card">
+    <div class="card-header">
+        <h2>Food Supply</h2>
+        <span class="badge {% if hopper.level_pct|float < 15 %}badge-danger{% endif %}">{{ hopper.food_remaining_g }}g ({{ hopper.level_pct }}%)</span>
+    </div>
+    <div class="card-body">
+        <div class="progress-bar">
+            <div class="progress-fill {% if hopper.level_pct|float < 15 %}progress-danger{% elif hopper.level_pct|float < 30 %}progress-warn{% endif %}"
+                 style="width: {{ hopper.level_pct }}%"></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 {% if not cats %}
 <div class="empty-state">
     <p>No cats registered yet.</p>
@@ -28,8 +43,12 @@
                      style="width: {{ cat.daily_pct }}%"></div>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Photos</span>
-                <span class="stat-value">{{ cat.image_count }}</span>
+                <span class="stat-label">Weight</span>
+                <span class="stat-value">{{ cat.weight_kg if cat.weight_kg else '--' }}{% if cat.weight_kg %} kg{% endif %}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Consumed (verified)</span>
+                <span class="stat-value">{{ cat.daily_consumed | round(1) }}g</span>
             </div>
             <div class="stat-row">
                 <span class="stat-label">Last fed</span>

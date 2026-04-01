@@ -13,16 +13,34 @@ from src.config.manager import ConfigManager
 
 
 def run(config_path: str):
-    """Main loop: detect cat -> identify -> dispense food."""
+    """Main loop: detect cat -> identify -> weigh -> dispense -> verify."""
     config = ConfigManager(config_path)
     detector = CatDetector(config)
     classifier = CatClassifier(config)
     feeder = FeedingController(config)
     logger = FeedingLogger()
 
+    from src.feeder.weight_logger import WeightLogger
+    from src.hardware.weight_sensor import BowlScale, PlatformScale, HopperScale
+
+    weight_logger = WeightLogger()
+    bowl_scale = BowlScale(config)
+    platform_scale = PlatformScale(config)
+    hopper_scale = HopperScale(config)
+
     print("Smart Cat Feeder started. Waiting for cats...")
 
     while True:
+        # Check hopper level periodically
+        hopper_remaining = hopper_scale.get_food_remaining()
+        hopper_pct = hopper_scale.get_level_pct()
+        weight_logger.log_hopper_level(hopper_remaining, hopper_pct)
+        if hopper_scale.is_low():
+            print(f"WARNING: Food supply low ({hopper_pct:.0f}%). Please refill.")
+        if hopper_scale.is_empty():
+            print("ERROR: Hopper empty. Cannot dispense.")
+            continue
+
         frame = detector.capture_frame()
 
         cat_detected, bbox = detector.detect_cat(frame)
@@ -37,13 +55,28 @@ def run(config_path: str):
         cat_profile = config.get_cat(cat_id)
         portion = cat_profile["portion_grams"]
 
+        # Weigh the cat on the platform
+        cat_weight = platform_scale.get_stable_weight_kg()
+        if cat_weight is not None:
+            weight_logger.log_cat_weight(cat_id, cat_weight)
+            print(f"{cat_profile['name']} weighs {cat_weight:.2f} kg")
+
         if not feeder.can_feed(cat_id):
             print(f"{cat_profile['name']} has reached daily limit. Skipping.")
             continue
 
+        # Dispense food
         print(f"Feeding {cat_profile['name']}: {portion}g")
         feeder.dispense(portion)
         logger.log_feeding(cat_id, cat_profile["name"], portion)
+
+        # Verify consumption via bowl scale (check after a delay)
+        import time
+        time.sleep(10)
+        remaining = bowl_scale.get_food_weight()
+        consumed = bowl_scale.get_consumed(portion)
+        weight_logger.log_consumption(cat_id, portion, consumed, remaining)
+        print(f"  Bowl check: dispensed {portion}g, consumed {consumed:.1f}g, remaining {remaining:.1f}g")
 
 
 def register(config_path: str, name: str, portion: int):

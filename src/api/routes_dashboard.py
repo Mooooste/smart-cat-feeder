@@ -12,6 +12,7 @@ def index():
     config = current_app.config["feeder_config"]
     logger = current_app.config["feeding_logger"]
     controller = current_app.config["feeding_controller"]
+    weight_logger = current_app.config["weight_logger"]
 
     cats = config.get("cats") or []
     cat_cards = []
@@ -26,6 +27,10 @@ def index():
         history = logger.get_history(name)
         last_fed = history[-1]["timestamp"] if history else None
 
+        # Weight data
+        latest_weight = weight_logger.get_latest_weight(name)
+        daily_consumed = weight_logger.get_daily_consumption(name)
+
         cat_cards.append({
             "name": name,
             "portion_grams": cat["portion_grams"],
@@ -35,10 +40,15 @@ def index():
             "image_count": collector.get_image_count(),
             "last_fed": last_fed,
             "status": collector.status(),
+            "weight_kg": latest_weight,
+            "daily_consumed": daily_consumed,
         })
 
     # Recent feedings (last 10)
     all_history = logger.get_history()
     recent = all_history[-10:][::-1]
 
-    return render_template("dashboard.html", cats=cat_cards, recent=recent)
+    # Hopper level
+    hopper = weight_logger.get_latest_hopper_level()
+
+    return render_template("dashboard.html", cats=cat_cards, recent=recent, hopper=hopper)

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Food Supply - Smart Cat Feeder{% endblock %}
+
+{% block content %}
+<h1>Food Supply History</h1>
+
+{% if latest %}
+<div class="section">
+    <h2>Current Level</h2>
+    <div class="progress-bar progress-bar-lg">
+        <div class="progress-fill {% if latest.level_pct|float < 15 %}progress-danger{% elif latest.level_pct|float < 30 %}progress-warn{% endif %}"
+             style="width: {{ latest.level_pct }}%"></div>
+    </div>
+    <div class="stat-row">
+        <span class="stat-label">Remaining</span>
+        <span class="stat-value">{{ latest.food_remaining_g }}g ({{ latest.level_pct }}%)</span>
+    </div>
+</div>
+{% endif %}
+
+{% if history %}
+<div class="section">
+    <h2>History</h2>
+    <table class="table">
+        <thead>
+            <tr><th>Time</th><th>Remaining</th><th>Level</th></tr>
+        </thead>
+        <tbody>
+            {% for r in history %}
+            <tr>
+                <td>{{ r.timestamp[:16] }}</td>
+                <td>{{ r.food_remaining_g }}g</td>
+                <td>
+                    <div class="progress-bar progress-bar-inline">
+                        <div class="progress-fill {% if r.level_pct|float < 15 %}progress-danger{% elif r.level_pct|float < 30 %}progress-warn{% endif %}"
+                             style="width: {{ r.level_pct }}%"></div>
+                    </div>
+                    {{ r.level_pct }}%
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No hopper data recorded yet.</p>
+</div>
+{% endif %}
+{% endblock %}

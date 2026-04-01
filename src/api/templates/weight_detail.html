@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ cat.name }} Weight - Smart Cat Feeder{% endblock %}
+
+{% block content %}
+<h1>{{ cat.name }} - Weight Tracking</h1>
+
+<div class="section">
+    <h2>Current Status</h2>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-card-value">{{ latest_kg if latest_kg else '--' }}
+                {% if latest_kg %} kg{% endif %}</div>
+            <div class="stat-card-label">Current Weight</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-value {% if weight_change and weight_change > 0.3 %}text-warn{% elif weight_change and weight_change < -0.3 %}text-danger{% endif %}">
+                {% if weight_change %}
+                {{ '+' if weight_change > 0 else '' }}{{ weight_change }} kg
+                {% else %}
+                --
+                {% endif %}
+            </div>
+            <div class="stat-card-label">30-Day Change</div>
+        </div>
+    </div>
+</div>
+
+{% if trend %}
+<div class="section">
+    <h2>Weight Trend (Daily Avg)</h2>
+    <table class="table">
+        <thead>
+            <tr><th>Date</th><th>Avg Weight</th><th>Readings</th></tr>
+        </thead>
+        <tbody>
+            {% for point in trend[::-1] %}
+            <tr>
+                <td>{{ point.date }}</td>
+                <td>{{ point.avg_kg }} kg</td>
+                <td>{{ point.readings }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if consumption_history %}
+<div class="section">
+    <h2>Food Consumption</h2>
+    <table class="table">
+        <thead>
+            <tr><th>Time</th><th>Dispensed</th><th>Consumed</th><th>Left in Bowl</th></tr>
+        </thead>
+        <tbody>
+            {% for r in consumption_history %}
+            <tr>
+                <td>{{ r.timestamp[:16] }}</td>
+                <td>{{ r.dispensed_g }}g</td>
+                <td>{{ r.consumed_g }}g</td>
+                <td>{{ r.remaining_g }}g</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if weight_history %}
+<div class="section">
+    <h2>All Weight Readings</h2>
+    <table class="table">
+        <thead>
+            <tr><th>Time</th><th>Weight</th></tr>
+        </thead>
+        <tbody>
+            {% for r in weight_history %}
+            <tr>
+                <td>{{ r.timestamp[:16] }}</td>
+                <td>{{ r.weight_kg }} kg</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

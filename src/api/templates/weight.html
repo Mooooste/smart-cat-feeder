@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Weight Monitor - Smart Cat Feeder{% endblock %}
+
+{% block content %}
+<h1>Weight Monitor</h1>
+
+<!-- Hopper Status -->
+<div class="card hopper-card">
+    <div class="card-header">
+        <h2>Food Supply</h2>
+        {% if hopper %}
+        <span class="badge {% if hopper.level_pct|float < 15 %}badge-danger{% endif %}">
+            {{ hopper.level_pct }}%
+        </span>
+        {% else %}
+        <span class="badge">No data</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if hopper %}
+        <div class="progress-bar progress-bar-lg">
+            <div class="progress-fill {% if hopper.level_pct|float < 15 %}progress-danger{% elif hopper.level_pct|float < 30 %}progress-warn{% endif %}"
+                 style="width: {{ hopper.level_pct }}%"></div>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Remaining</span>
+            <span class="stat-value">{{ hopper.food_remaining_g }}g</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Last checked</span>
+            <span class="stat-value">{{ hopper.timestamp[:16] }}</span>
+        </div>
+        {% else %}
+        <p class="text-muted">No hopper data recorded yet.</p>
+        {% endif %}
+        <a href="{{ url_for('weight.hopper_history') }}" class="btn btn-sm">View History</a>
+    </div>
+</div>
+
+<!-- Cat Weights -->
+<h2>Cat Weights</h2>
+{% if cat_weights %}
+<div class="card-grid">
+    {% for cat in cat_weights %}
+    <div class="card">
+        <div class="card-header">
+            <h2>{{ cat.name }}</h2>
+            {% if cat.latest_kg %}
+            <span class="badge">{{ cat.latest_kg }} kg</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div class="stat-row">
+                <span class="stat-label">Current weight</span>
+                <span class="stat-value">{{ cat.latest_kg if cat.latest_kg else 'No data' }}
+                    {% if cat.latest_kg %} kg{% endif %}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Consumed today</span>
+                <span class="stat-value">{{ cat.daily_consumed | round(1) }}g</span>
+            </div>
+
+            {% if cat.trend %}
+            <div class="weight-trend">
+                <h3>30-Day Trend</h3>
+                <div class="trend-chart">
+                    {% for point in cat.trend[-7:] %}
+                    <div class="trend-bar" title="{{ point.date }}: {{ point.avg_kg }}kg">
+                        <div class="trend-fill"
+                             style="height: {{ ((point.avg_kg - 2) / 8 * 100) | int }}%"></div>
+                        <span class="trend-label">{{ point.avg_kg }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <div class="card-actions">
+            <a href="{{ url_for('weight.cat_weight_detail', name=cat.name) }}" class="btn btn-sm btn-primary">Details</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No weight data recorded yet. Data is collected automatically when cats use the feeder.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -312,6 +312,58 @@ h2 { font-size: 1.2rem; margin-bottom: 12px; color: var(--text); }
 }
 .toast.hidden { opacity: 0; pointer-events: none; }
 
+/* Weight features */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+}
+.stat-card-value { font-size: 1.6rem; font-weight: 700; }
+.stat-card-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+.text-warn { color: var(--warning); }
+.text-danger { color: var(--danger); }
+
+.badge-danger { background: #fde8e8; color: var(--danger); }
+
+.progress-bar-lg { height: 14px; margin: 12px 0; }
+.progress-bar-inline { display: inline-block; width: 60px; height: 6px; vertical-align: middle; margin-right: 6px; }
+.progress-danger { background: var(--danger); }
+
+.hopper-card { margin-bottom: 24px; }
+
+.weight-trend { margin-top: 12px; }
+.weight-trend h3 { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+.trend-chart {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    height: 80px;
+}
+.trend-bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+}
+.trend-fill {
+    width: 100%;
+    background: var(--primary);
+    border-radius: 3px 3px 0 0;
+    min-height: 4px;
+}
+.trend-label { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+
 /* Desktop */
 @media (min-width: 768px) {
     .card-grid { grid-template-columns: repeat(2, 1fr); }

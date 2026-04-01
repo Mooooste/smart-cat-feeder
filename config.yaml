@@ -6,11 +6,11 @@ camera:
   - 480
 cats:
 - max_daily_grams: 120
-  name: Abyssinian
-  portion_grams: 30
-- max_daily_grams: 120
   name: Bengal
   portion_grams: 20
+- max_daily_grams: 500
+  name: Abyssinian
+  portion_grams: 30
 feeder:
   default_portion_grams: 25
   dispense_speed: 5
@@ -19,6 +19,28 @@ hardware:
   sensor_pin: 24
   sensor_trigger_distance: 30
   servo_pin: 18
+
+weight_sensors:
+  bowl:
+    data_pin: 5
+    clock_pin: 6
+    calibration_factor: 0.001
+    empty_bowl_grams: 150
+  platform:
+    data_pin: 13
+    clock_pin: 19
+    calibration_factor: 0.001
+    min_cat_weight_kg: 1.5
+    max_cat_weight_kg: 12.0
+    stable_readings: 5
+    stable_tolerance_g: 50
+  hopper:
+    data_pin: 20
+    clock_pin: 21
+    calibration_factor: 0.001
+    capacity_grams: 2000
+    low_threshold_pct: 15
+    empty_container_grams: 300
 recognition:
   confidence_threshold: 0.65
   detection_cooldown: 30
