@@ -1,0 +1,28 @@
+# Smart Cat Feeder Configuration
+
+camera:
+  device_id: 0              # Camera device index
+  resolution: [640, 480]
+  fps: 15
+
+recognition:
+  model_path: "models/cat_classifier.pt"
+  confidence_threshold: 0.85  # Minimum confidence to identify a cat
+  detection_cooldown: 30      # Seconds between re-detection
+
+feeder:
+  default_portion_grams: 25
+  max_daily_grams: 120        # Max food per cat per day
+  dispense_speed: 5           # Grams per second (motor calibration)
+
+hardware:
+  servo_pin: 18               # GPIO pin for servo motor
+  sensor_pin: 24              # GPIO pin for proximity sensor
+  sensor_trigger_distance: 30 # cm
+
+cats: []
+  # Populated via `main.py register`
+  # Example:
+  # - name: "Mimi"
+  #   portion_grams: 30
+  #   max_daily_grams: 100

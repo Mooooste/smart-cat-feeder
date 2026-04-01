@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pt
+*.pth
+data/feeding_log.csv
+data/cat_profiles/*/
+models/
+.env
